@@ -238,3 +238,7 @@ thead th { font-family: var(--display); }
   html { scroll-behavior: auto; }
   * { transition: none !important; }
 }
+
+/* Acciones secundarias del detalle y de la cotización */
+#copyquote { margin-top: 10px; }
+#copyquote[hidden] { display: none; }

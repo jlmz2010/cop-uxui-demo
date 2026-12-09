@@ -81,7 +81,7 @@ function renderChips() {
 function render() {
   renderChips();
   const q = normalize($('#search').value.trim());
-  const list = products.filter(p => (cat === 'Todos' || p.category === cat) && normalize(p.name + ' ' + p.category).includes(q));
+  const list = products.filter(p => (cat === 'Todos' || p.category === cat) && normalize(p.name + ' ' + p.category + ' ' + (verified[p.name] ? p.desc : '')).includes(q));
 
   $('#count').textContent = `${list.length} de ${products.length} productos`;
   $('#products').innerHTML = list.length
@@ -168,6 +168,7 @@ function pdp(p) {
         <div class="actions">
           <button class="accent" data-quote="${p.id}">Solicitar cotización</button>
           <a class="button" href="${base}productos/${p.id}" target="_blank" rel="noopener">Ficha oficial ↗</a>
+          <button data-share="${p.id}">Compartir</button>
         </div>
       </div>
     </div>
@@ -228,13 +229,16 @@ function quote(p, n) {
       <label>Proyecto<textarea name="proyecto" required>${prefill}</textarea></label>
       <button class="accent">Preparar solicitud de demostración</button>
     </form>
-    <pre id="preview" class="preview" aria-live="polite"></pre>`, 'Solicitud de cotización');
+    <pre id="preview" class="preview" aria-live="polite"></pre>
+    <button id="copyquote" hidden>Copiar solicitud</button>`, 'Solicitud de cotización');
 
   $('#quoteform').onsubmit = e => {
     e.preventDefault();
     const f = new FormData(e.target);
     $('#preview').textContent = `Solicitud preparada (no enviada)\nNombre: ${f.get('nombre')}\nCorreo: ${f.get('correo')}\nProyecto: ${f.get('proyecto')}`;
-    $('#preview').scrollIntoView({ block: 'nearest' });
+    $('#copyquote').hidden = false;
+    $('#copyquote').onclick = e2 => copyText($('#preview').textContent, e2.target, 'Solicitud copiada ✓');
+    $('#copyquote').scrollIntoView({ block: 'nearest' });
   };
 }
 
@@ -249,15 +253,48 @@ $('#search').addEventListener('keydown', e => {
 });
 $('#clear').onclick = () => { selected.clear(); updateCompare(); };
 $('#compare').onclick = compare;
-const closeDialog = () => { dialog.close(); document.body.classList.remove('locked'); };
+const productHash = /^#producto-(\d+)$/;
+let routed = false;
+
+// Cada producto tiene su propio enlace (#producto-N) para poder compartirlo
+function openProduct(id) {
+  if (location.hash === '#producto-' + id) pdp(byId(id));
+  else location.hash = 'producto-' + id;
+}
+function route() {
+  const m = location.hash.match(productHash);
+  const p = m && byId(m[1]);
+  if (p) { routed = true; pdp(p); }
+  else if (routed && dialog.open) dialog.close(); // botón atrás del navegador
+}
+function afterClose() {
+  document.body.classList.remove('locked');
+  routed = false;
+  if (productHash.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+}
+const closeDialog = () => { dialog.close(); afterClose(); };
 $('#close').onclick = closeDialog;
 // Cubre también el cierre con la tecla Escape
-dialog.addEventListener('close', () => document.body.classList.remove('locked'));
+dialog.addEventListener('close', afterClose);
+window.addEventListener('hashchange', route);
+
+async function copyText(text, btn, done) {
+  const label = btn.textContent;
+  try { await navigator.clipboard.writeText(text); btn.textContent = done; }
+  catch { btn.textContent = 'No se pudo copiar'; }
+  setTimeout(() => { btn.textContent = label; }, 2000);
+}
+async function share(p, btn) {
+  const url = location.origin + location.pathname + '#producto-' + p.id;
+  if (navigator.share) {
+    try { await navigator.share({ title: `${p.name} | COP — Demo`, url }); } catch { /* cancelado */ }
+  } else copyText(url, btn, 'Enlace copiado ✓');
+}
 // Clic fuera del contenido (sobre el fondo) cierra el diálogo
 dialog.addEventListener('click', e => { if (e.target === dialog) closeDialog(); });
 
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-cat],[data-product],[data-quote],[data-reset]');
+  const el = e.target.closest('[data-cat],[data-product],[data-quote],[data-reset],[data-share]');
   if (!el) return;
   if (el.hasAttribute('data-reset')) return resetFilters();
   if (el.hasAttribute('data-cat')) {
@@ -267,7 +304,8 @@ document.addEventListener('click', e => {
     if (el.hasAttribute('data-jump')) $('#catalogo').scrollIntoView();
     return;
   }
-  if (el.dataset.product) return pdp(byId(el.dataset.product));
+  if (el.dataset.share) return share(byId(el.dataset.share), el);
+  if (el.dataset.product) return openProduct(el.dataset.product);
   if (el.hasAttribute('data-quote')) quote(el.dataset.quote ? byId(el.dataset.quote) : null);
 });
 
@@ -289,3 +327,4 @@ document.addEventListener('change', e => {
 });
 
 render();
+route();
