@@ -1,5 +1,5 @@
 # COP Recubrimientos — Demo UX/UI
-Prototipo no oficial, estático, sin dependencias ni backend. Abrir index.html en un navegador. Para GitHub Pages, subir los archivos de esta carpeta a la raíz de un repositorio nuevo, ir a Settings > Pages > Deploy from a branch > main / (root) > Save.
+Prototipo no oficial, estático, sin backend ni instalación. Tipografías Montserrat e Inter cargadas desde Google Fonts (si no hay conexión usa la fuente del sistema). Marcado como noindex para que no aparezca en buscadores. Abrir index.html en un navegador. Para GitHub Pages, subir los archivos de esta carpeta a la raíz de un repositorio nuevo, ir a Settings > Pages > Deploy from a branch > main / (root) > Save.
 
 ## Recorrido de presentación
 1. Inicio: propuesta de valor y diseño responsive.

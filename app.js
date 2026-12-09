@@ -1,14 +1,294 @@
 'use strict';
-const base='https://www.coprecubrimientos.com/';
-const groups=[['Estucos','BASE FLOOR|Microtex|TOP FLOOR|Concreto aparente|CHUKUM|PLASTERCOP|Estucop Fino|Estucop Fino Flex|Estucop Fino Acrílico|Alisado|Veneziano'],['Recubrimientos decorativos','Albercop|Marmoltex|TEXTUCOP|Hormicop'],['Repellos','REPELLO 3 EN 1|MASILLA FIBRADA|BASE COP FX|REPELLO TÉRMICO|REPELLO IMPERMEABLE'],['Impermeabilizantes','Impermeable de inmersión|Anti Salitre|COPELASTIC MONOCOMPONENTE|Impercop Acrílico'],['Adhesivos','Pega Cerámico|Pega Porcelanato|Piso sobre Piso FLEX|Pega Block|PEGA MARMOL|Junteador impermeable COP'],['Selladores y barnices','LACA SOLVENTE|BARNIZCOP POLIURETANICO|Cop Silicón base agua|Cop Silicón base solvente|Plasticop|Plastibond|SELLACOP INMERSION|COP antiderrapante'],['Pinturas y masillas','INTERCRIL|Mastercril|ACRILAC 5000H|ACRILPLUS 7000H|COP ESMALTE|TRAFICOP|PINTURA DEPORTIVA|PINTURA ALBERCAS|Redimix Pasta|Redimix en Polvo|COP DURASEAL']];
-const verified={'Microtex':['microtex.png','32 kg según catálogo (envase web muestra 37 kg)',20,'Acabado para pisos y muros; rendimiento de catálogo a 3 mm.'],'CHUKUM':['chukum.png','20 kg',null,'Acabado de inspiración maya para muros interiores y exteriores.'],'REPELLO TÉRMICO':['repello_termico.png','20 kg',null,'Mortero para proyectos con necesidades de aislamiento térmico.'],'Impercop Acrílico':['impercop_acrilico.png','19 L',null,'Solución de impermeabilización.'],'Pega Cerámico':['pega_ceramico.png','20 kg',null,'Adhesivo para cerámica en pisos y paredes interiores.'],'BASE FLOOR':[null,'20 kg',5,'Base para nivelar superficies antes del acabado.'],'TOP FLOOR':[null,'20 kg',7,'Acabado cementicio para pisos y muros.']};
-let products=groups.flatMap(([category,names])=>names.split('|').map(name=>({name,category}))).map((p,i)=>{let v=verified[p.name]||[];return {...p,id:i+1,img:v[0],pack:v[1]||'Consultar fabricante',rate:v[2]||null,desc:v[3]||'Consulta con un especialista para confirmar la aplicación y especificaciones de este producto.'}});
-const $=s=>document.querySelector(s), normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();let cat='Todos',selected=new Set();const dialog=$('#dialog'),detail=$('#detail');
-function image(p){return `<div class="product-img">${p.img?`<img src="${base}images/${p.img}" alt="${p.name}" onerror="this.hidden=true">`:''}<span class="fallback">COP.<br>${p.name}</span></div>`}
-function filters(){ $('#chips').innerHTML=['Todos',...groups.map(g=>g[0])].map(c=>`<button data-cat="${c}" class="${cat===c?'active':''}" aria-pressed="${cat===c}">${c}</button>`).join(''); }
-function render(){filters();let q=normalize($('#search').value);let list=products.filter(p=>(cat==='Todos'||p.category===cat)&&normalize(p.name+' '+p.category).includes(q));if(cat==='Todos'&&!q){let featured=['Microtex','CHUKUM','REPELLO TÉRMICO','Impercop Acrílico','Pega Cerámico'];list.sort((a,b)=>(featured.indexOf(a.name)<0?100:featured.indexOf(a.name))-(featured.indexOf(b.name)<0?100:featured.indexOf(b.name)));}$('#count').textContent=`${list.length} de ${products.length} productos`;$('#products').innerHTML=list.map(p=>`<article class="product">${image(p)}<div class="product-body"><small>${p.category}</small><h3>${p.name}</h3><button data-product="${p.id}">Ver producto →</button><label><input type="checkbox" data-check="${p.id}" ${selected.has(p.id)?'checked':''}> Comparar</label></div></article>`).join('')||'<p>No encontramos coincidencias.</p>';$('#comparebar').hidden=!selected.size;$('#selected').textContent=`${selected.size} de 3 productos seleccionados`;$('#compare').disabled=selected.size<2;}
-function open(html){detail.innerHTML=html;if(!dialog.open)dialog.showModal();dialog.scrollTop=0;}
-function pdp(p){open(`<div class="pdp">${image(p)}<div><span class="eyebrow">${p.category}</span><h2>${p.name}</h2><p>${p.desc}</p><p><strong>Presentación:</strong> ${p.pack}</p><button class="accent" data-quote="${p.id}">Solicitar cotización ↗</button> <a class="button" href="${base}productos/${p.id}" target="_blank" rel="noopener">Ficha oficial ↗</a></div></div><div class="tabs"><button class="active" data-tab="0">Aplicaciones</button><button data-tab="1">Datos técnicos</button><button data-tab="2">Instalación</button></div><div id="tabcontent">${p.desc}</div><div class="calculator"><h3>Calculadora de materiales</h3><div class="fields"><label>Superficie (m²)<input id="area" type="number" min="0.01" step="any" value="100"></label><label>Rendimiento (m²/envase)<input id="rate" type="number" min="0.01" step="any" value="${p.rate||''}" placeholder="Consultar ficha"></label><label>Merma (%)<input id="waste" type="number" min="0" max="100" value="10"></label></div><div class="result" id="result"></div><p class="note">Estimación orientativa. Valida espesor, presentación y rendimiento con COP antes de comprar. ${p.name==='Microtex'?'El catálogo indica 32 kg, pero la imagen del sitio muestra 37 kg; confirmar presentación vigente.':''}</p><button class="accent" id="calcquote">Cotizar esta cantidad</button></div>`);let update=()=>{let a=Number($('#area').value),r=Number($('#rate').value),w=Number($('#waste').value),valid=a>0&&r>0&&w>=0&&w<=100&&[$('#area'),$('#rate'),$('#waste')].every(el=>el.value!==''&&el.checkValidity());let n=valid?Math.ceil(a*(1+w/100)/r):null;$('#result').textContent=n===null?'Introduce un rendimiento válido':`${n.toLocaleString('es-MX')} unidades estimadas`;$('#calcquote').disabled=n===null;return n;};detail.querySelectorAll('.fields input').forEach(e=>e.addEventListener('input',update));$('#calcquote').onclick=()=>quote(p,update());detail.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{detail.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));$('#tabcontent').textContent=[p.desc,`Presentación: ${p.pack}. Rendimiento: ${p.rate?p.rate+' m²/envase (referencia de catálogo)':'por confirmar en ficha oficial'}.`,'Consultar la guía oficial y las indicaciones de preparación, aplicación y curado antes de instalar.'][Number(b.dataset.tab)];});update();}
-function quote(p,n){open(`<span class="eyebrow">SOLICITUD COMERCIAL</span><h2>Cuéntanos sobre tu proyecto.</h2><p>Modo demo: prepara una solicitud local; no envía datos automáticamente.</p><form class="quoteform" id="quoteform"><label>Nombre<input name="nombre" required></label><label>Correo<input name="correo" type="email" required></label><label>Proyecto<textarea name="proyecto" required>${p?p.name:''}${n?' — '+n+' unidades estimadas':''}</textarea></label><button class="accent">Preparar solicitud de demostración</button></form><pre id="preview" style="white-space:pre-wrap" aria-live="polite"></pre>`);$('#quoteform').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);$('#preview').textContent=`Solicitud preparada (no enviada)\nNombre: ${f.get('nombre')}\nCorreo: ${f.get('correo')}\nProyecto: ${f.get('proyecto')}`;};}
-function compare(){let list=products.filter(p=>selected.has(p.id));open(`<h2>Compara tus opciones</h2><div class="tablewrap"><table><thead><tr><th>Característica</th>${list.map(p=>`<th>${p.name}</th>`).join('')}</tr></thead><tbody>${[['Categoría','category'],['Presentación','pack'],['Uso orientativo','desc']].map(([l,k])=>`<tr><th>${l}</th>${list.map(p=>`<td>${p[k]}</td>`).join('')}</tr>`).join('')}<tr><th>Rendimiento (m²/envase)</th>${list.map(p=>`<td>${p.rate||'Por confirmar'}</td>`).join('')}</tr><tr><th>Detalle</th>${list.map(p=>`<td><button data-product="${p.id}">Ver →</button></td>`).join('')}</tr></tbody></table></div><p class="note">Comparación informativa; no implica equivalencia técnica.</p>`);}
-$('#solutions').innerHTML=groups.map(([c],i)=>`<button class="solution" data-cat="${c}" data-jump><small>0${i+1} / SOLUCIÓN</small><strong>${c} ↗</strong></button>`).join('');$('#search').oninput=render;$('#clear').onclick=()=>{selected.clear();render()};$('#compare').onclick=compare;$('#close').onclick=()=>dialog.close();document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-cat')){cat=b.dataset.cat;render();if(b.hasAttribute('data-jump'))$('#catalogo').scrollIntoView();}if(b.dataset.product)pdp(products.find(p=>p.id===Number(b.dataset.product)));if(b.hasAttribute('data-quote'))quote(products.find(p=>p.id===Number(b.dataset.quote)));});document.addEventListener('change',e=>{if(!e.target.matches('[data-check]'))return;let id=Number(e.target.dataset.check);if(e.target.checked){if(selected.size>=3){e.target.checked=false;alert('Selecciona hasta tres productos.');return;}selected.add(id);}else selected.delete(id);render();});render();
+
+const base = 'https://www.coprecubrimientos.com/';
+const MAX_COMPARE = 3;
+
+// Agrupaciones orientativas para la demo; el orden sigue el catálogo público
+// (el id de cada producto coincide con /productos/<id> del sitio original).
+const groups = [
+  ['Estucos', 'BASE FLOOR|Microtex|TOP FLOOR|Concreto aparente|CHUKUM|PLASTERCOP|Estucop Fino|Estucop Fino Flex|Estucop Fino Acrílico|Alisado|Veneziano'],
+  ['Recubrimientos decorativos', 'Albercop|Marmoltex|TEXTUCOP|Hormicop'],
+  ['Repellos', 'REPELLO 3 EN 1|MASILLA FIBRADA|BASE COP FX|REPELLO TÉRMICO|REPELLO IMPERMEABLE'],
+  ['Impermeabilizantes', 'Impermeable de inmersión|Anti Salitre|COPELASTIC MONOCOMPONENTE|Impercop Acrílico'],
+  ['Adhesivos', 'Pega Cerámico|Pega Porcelanato|Piso sobre Piso FLEX|Pega Block|PEGA MARMOL|Junteador impermeable COP'],
+  ['Selladores y barnices', 'LACA SOLVENTE|BARNIZCOP POLIURETANICO|Cop Silicón base agua|Cop Silicón base solvente|Plasticop|Plastibond|SELLACOP INMERSION|COP antiderrapante'],
+  ['Pinturas y masillas', 'INTERCRIL|Mastercril|ACRILAC 5000H|ACRILPLUS 7000H|COP ESMALTE|TRAFICOP|PINTURA DEPORTIVA|PINTURA ALBERCAS|Redimix Pasta|Redimix en Polvo|COP DURASEAL']
+];
+
+// Solo datos comprobados: [imagen, presentación, rendimiento m²/envase, descripción]
+const verified = {
+  'Microtex': ['microtex.png', '32 kg según catálogo (envase web muestra 37 kg)', 20, 'Acabado para pisos y muros; rendimiento de catálogo a 3 mm.'],
+  'CHUKUM': ['chukum.png', '20 kg', null, 'Acabado de inspiración maya para muros interiores y exteriores.'],
+  'REPELLO TÉRMICO': ['repello_termico.png', '20 kg', null, 'Mortero para proyectos con necesidades de aislamiento térmico.'],
+  'Impercop Acrílico': ['impercop_acrilico.png', '19 L', null, 'Solución de impermeabilización.'],
+  'Pega Cerámico': ['pega_ceramico.png', '20 kg', null, 'Adhesivo para cerámica en pisos y paredes interiores.'],
+  'BASE FLOOR': [null, '20 kg', 5, 'Base para nivelar superficies antes del acabado.'],
+  'TOP FLOOR': [null, '20 kg', 7, 'Acabado cementicio para pisos y muros.']
+};
+const featured = ['Microtex', 'CHUKUM', 'REPELLO TÉRMICO', 'Impercop Acrílico', 'Pega Cerámico'];
+
+const products = groups
+  .flatMap(([category, names]) => names.split('|').map(name => ({ name, category })))
+  .map((p, i) => {
+    const v = verified[p.name] || [];
+    return {
+      ...p,
+      id: i + 1,
+      img: v[0],
+      pack: v[1] || 'Consultar fabricante',
+      rate: v[2] || null,
+      desc: v[3] || 'Consulta con un especialista para confirmar la aplicación y especificaciones de este producto.'
+    };
+  });
+
+const $ = s => document.querySelector(s);
+const normalize = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const byId = id => products.find(p => p.id === Number(id));
+const countIn = c => (c === 'Todos' ? products.length : products.filter(p => p.category === c).length);
+
+let cat = 'Todos';
+const selected = new Set();
+const dialog = $('#dialog');
+const detail = $('#detail');
+
+/* ---------- Aviso no bloqueante ---------- */
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, 3000);
+}
+
+/* ---------- Catálogo ---------- */
+function image(p, lazy) {
+  const img = p.img
+    ? `<img src="${base}images/${p.img}" alt="${p.name}"${lazy ? ' loading="lazy"' : ''} onerror="this.hidden=true">`
+    : '';
+  return `<div class="product-img"${lazy ? ` data-product="${p.id}"` : ''}>${img}<span class="fallback">COP.<br>${p.name}</span></div>`;
+}
+
+function renderChips() {
+  $('#chips').innerHTML = ['Todos', ...groups.map(g => g[0])]
+    .map(c => `<button data-cat="${c}" class="${cat === c ? 'active' : ''}" aria-pressed="${cat === c}">${c}<span>${countIn(c)}</span></button>`)
+    .join('');
+}
+
+function render() {
+  renderChips();
+  const q = normalize($('#search').value.trim());
+  const list = products.filter(p => (cat === 'Todos' || p.category === cat) && normalize(p.name + ' ' + p.category).includes(q));
+
+  // Sin filtros, primero los productos con fotografía disponible
+  if (cat === 'Todos' && !q) {
+    const rank = p => (featured.indexOf(p.name) < 0 ? 100 : featured.indexOf(p.name));
+    list.sort((a, b) => rank(a) - rank(b));
+  }
+
+  $('#count').textContent = `${list.length} de ${products.length} productos`;
+  $('#products').innerHTML = list.length
+    ? list.map(p => `
+      <article class="product">
+        ${image(p, true)}
+        <div class="product-body">
+          <small>${p.category}</small>
+          <h3>${p.name}</h3>
+          <button data-product="${p.id}" aria-label="Ver producto ${p.name}">Ver producto →</button>
+          <label><input type="checkbox" data-check="${p.id}" ${selected.has(p.id) ? 'checked' : ''}><span>Comparar</span></label>
+        </div>
+      </article>`).join('')
+    : `<div class="empty"><p>No encontramos coincidencias${q ? ` para «${$('#search').value.trim().replace(/[<>&]/g, '')}»` : ''}.</p><button data-reset>Ver todos los productos</button></div>`;
+  updateCompare();
+}
+
+function resetFilters() {
+  cat = 'Todos';
+  $('#search').value = '';
+  render();
+}
+
+/* ---------- Comparación ---------- */
+function updateCompare() {
+  const full = selected.size >= MAX_COMPARE;
+  document.querySelectorAll('[data-check]').forEach(c => {
+    const id = Number(c.dataset.check);
+    c.checked = selected.has(id);
+    c.disabled = full && !selected.has(id);
+  });
+  $('#comparebar').hidden = !selected.size;
+  $('#selected').textContent = selected.size === 1
+    ? `1 de ${MAX_COMPARE} seleccionado · elige al menos uno más`
+    : `${selected.size} de ${MAX_COMPARE} productos seleccionados`;
+  $('#compare').disabled = selected.size < 2;
+}
+
+function compare() {
+  const list = products.filter(p => selected.has(p.id));
+  const row = (label, key) => `<tr><th scope="row">${label}</th>${list.map(p => `<td>${p[key]}</td>`).join('')}</tr>`;
+  open(`
+    <h2>Compara tus opciones</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th scope="col">Característica</th>${list.map(p => `<th scope="col">${p.name}</th>`).join('')}</tr></thead>
+      <tbody>
+        ${row('Categoría', 'category')}
+        ${row('Presentación', 'pack')}
+        ${row('Uso orientativo', 'desc')}
+        <tr><th scope="row">Rendimiento (m²/envase)</th>${list.map(p => `<td>${p.rate || 'Por confirmar'}</td>`).join('')}</tr>
+        <tr><th scope="row">Detalle</th>${list.map(p => `<td><button data-product="${p.id}" aria-label="Ver ${p.name}">Ver →</button></td>`).join('')}</tr>
+      </tbody>
+    </table></div>
+    <p class="note">Comparación informativa; no implica equivalencia técnica.</p>`, 'Comparación de productos');
+}
+
+/* ---------- Diálogo ---------- */
+function open(html, label) {
+  detail.innerHTML = html;
+  dialog.setAttribute('aria-label', label || 'Detalle');
+  if (!dialog.open) dialog.showModal();
+  document.body.classList.add('locked');
+  dialog.scrollTop = 0;
+}
+
+/* ---------- Detalle de producto y calculadora ---------- */
+function pdp(p) {
+  const tabs = [
+    ['Aplicaciones', p.desc],
+    ['Datos técnicos', `Presentación: ${p.pack}. Rendimiento: ${p.rate ? p.rate + ' m²/envase (referencia de catálogo)' : 'por confirmar en ficha oficial'}.`],
+    ['Instalación', 'Consultar la guía oficial y las indicaciones de preparación, aplicación y curado antes de instalar.']
+  ];
+  const microtexNote = p.name === 'Microtex'
+    ? ' El catálogo indica 32 kg, pero la imagen del sitio muestra 37 kg; confirmar presentación vigente.'
+    : '';
+
+  open(`
+    <div class="pdp">
+      ${image(p)}
+      <div>
+        <span class="eyebrow">${p.category.toUpperCase()}</span>
+        <h2>${p.name}</h2>
+        <p><strong>Presentación:</strong> ${p.pack}</p>
+        <div class="actions">
+          <button class="accent" data-quote="${p.id}">Solicitar cotización</button>
+          <a class="button" href="${base}productos/${p.id}" target="_blank" rel="noopener">Ficha oficial ↗</a>
+        </div>
+      </div>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Información del producto">
+      ${tabs.map(([t], i) => `<button role="tab" id="tab${i}" aria-controls="tabcontent" aria-selected="${i === 0}" data-tab="${i}">${t}</button>`).join('')}
+    </div>
+    <div id="tabcontent" role="tabpanel" aria-labelledby="tab0">${tabs[0][1]}</div>
+    <div class="calculator">
+      <h3>Calculadora de materiales</h3>
+      <div class="fields">
+        <label>Superficie (m²)<input id="area" type="number" inputmode="decimal" min="0.01" step="any" value="100"></label>
+        <label>Rendimiento (m²/envase)<input id="rate" type="number" inputmode="decimal" min="0.01" step="any" value="${p.rate || ''}" placeholder="Consultar ficha"></label>
+        <label>Merma (%)<input id="waste" type="number" inputmode="decimal" min="0" max="100" value="10"></label>
+      </div>
+      <div class="result" id="result" aria-live="polite"></div>
+      <p class="formula" id="formula"></p>
+      <p class="note">Estimación orientativa. Valida espesor, presentación y rendimiento con COP antes de comprar.${microtexNote}</p>
+      <button class="accent" id="calcquote">Cotizar esta cantidad</button>
+    </div>`, p.name);
+
+  const inputs = [$('#area'), $('#rate'), $('#waste')];
+  const update = () => {
+    const [a, r, w] = inputs.map(el => Number(el.value));
+    const valid = a > 0 && r > 0 && w >= 0 && w <= 100 && inputs.every(el => el.value !== '' && el.checkValidity());
+    const n = valid ? Math.ceil(a * (1 + w / 100) / r) : null;
+    const fmt = x => x.toLocaleString('es-MX', { maximumFractionDigits: 2 });
+    $('#result').textContent = n === null
+      ? ($('#rate').value === '' ? 'Introduce el rendimiento de la ficha' : 'Revisa los valores')
+      : `${n.toLocaleString('es-MX')} ${n === 1 ? 'unidad estimada' : 'unidades estimadas'}`;
+    $('#formula').textContent = n === null ? '' : `${fmt(a)} m² + ${fmt(w)}% de merma = ${fmt(a * (1 + w / 100))} m² ÷ ${fmt(r)} m²/envase, redondeado hacia arriba.`;
+    $('#calcquote').disabled = n === null;
+    return n;
+  };
+  inputs.forEach(el => el.addEventListener('input', update));
+  $('#calcquote').onclick = () => quote(p, update());
+
+  detail.querySelectorAll('[data-tab]').forEach(b => {
+    b.onclick = () => {
+      detail.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-selected', x === b));
+      const panel = $('#tabcontent');
+      panel.textContent = tabs[Number(b.dataset.tab)][1];
+      panel.setAttribute('aria-labelledby', b.id);
+    };
+  });
+  update();
+}
+
+/* ---------- Solicitud de cotización (demo, sin envío) ---------- */
+function quote(p, n) {
+  const prefill = p ? `${p.name}${n ? ' — ' + n + (n === 1 ? ' unidad estimada' : ' unidades estimadas') : ''}` : '';
+  open(`
+    <span class="eyebrow">SOLICITUD COMERCIAL</span>
+    <h2>Cuéntanos sobre tu proyecto.</h2>
+    <p>Modo demo: prepara una solicitud local; no envía datos automáticamente.</p>
+    <form class="quoteform" id="quoteform">
+      <label>Nombre<input name="nombre" autocomplete="name" required></label>
+      <label>Correo<input name="correo" type="email" autocomplete="email" required></label>
+      <label>Proyecto<textarea name="proyecto" required>${prefill}</textarea></label>
+      <button class="accent">Preparar solicitud de demostración</button>
+    </form>
+    <pre id="preview" class="preview" aria-live="polite"></pre>`, 'Solicitud de cotización');
+
+  $('#quoteform').onsubmit = e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    $('#preview').textContent = `Solicitud preparada (no enviada)\nNombre: ${f.get('nombre')}\nCorreo: ${f.get('correo')}\nProyecto: ${f.get('proyecto')}`;
+    $('#preview').scrollIntoView({ block: 'nearest' });
+  };
+}
+
+/* ---------- Inicio y eventos ---------- */
+$('#solutions').innerHTML = groups
+  .map(([c], i) => `<button class="solution" data-cat="${c}" data-jump><small>0${i + 1} · ${countIn(c)} PRODUCTOS</small><strong>${c} →</strong></button>`)
+  .join('') + `<button class="solution all" data-cat="Todos" data-jump><small>CATÁLOGO COMPLETO</small><strong>Ver los ${products.length} productos →</strong></button>`;
+
+$('#search').addEventListener('input', render);
+$('#search').addEventListener('keydown', e => {
+  if (e.key === 'Escape' && e.target.value) { e.target.value = ''; render(); }
+});
+$('#clear').onclick = () => { selected.clear(); updateCompare(); };
+$('#compare').onclick = compare;
+const closeDialog = () => { dialog.close(); document.body.classList.remove('locked'); };
+$('#close').onclick = closeDialog;
+// Cubre también el cierre con la tecla Escape
+dialog.addEventListener('close', () => document.body.classList.remove('locked'));
+// Clic fuera del contenido (sobre el fondo) cierra el diálogo
+dialog.addEventListener('click', e => { if (e.target === dialog) closeDialog(); });
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-cat],[data-product],[data-quote],[data-reset]');
+  if (!el) return;
+  if (el.hasAttribute('data-reset')) return resetFilters();
+  if (el.hasAttribute('data-cat')) {
+    cat = el.dataset.cat;
+    if (el.hasAttribute('data-jump')) $('#search').value = '';
+    render();
+    if (el.hasAttribute('data-jump')) $('#catalogo').scrollIntoView();
+    return;
+  }
+  if (el.dataset.product) return pdp(byId(el.dataset.product));
+  if (el.hasAttribute('data-quote')) quote(el.dataset.quote ? byId(el.dataset.quote) : null);
+});
+
+document.addEventListener('change', e => {
+  if (!e.target.matches('[data-check]')) return;
+  const id = Number(e.target.dataset.check);
+  if (e.target.checked) {
+    if (selected.size >= MAX_COMPARE) {
+      e.target.checked = false;
+      toast(`Puedes comparar hasta ${MAX_COMPARE} productos.`);
+      return;
+    }
+    selected.add(id);
+    if (selected.size === MAX_COMPARE) toast('Selección completa: ya puedes comparar.');
+  } else {
+    selected.delete(id);
+  }
+  updateCompare();
+});
+
+render();

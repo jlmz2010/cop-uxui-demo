@@ -1,1 +1,114 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>COP | Soluciones constructivas — Demo</title><link rel="stylesheet" href="style.css"></head><body><div class="notice">PROPUESTA UX/UI · PROTOTIPO NO OFICIAL</div><header><a class="brand" href="#inicio"><img src="https://www.coprecubrimientos.com/images/logocop.png" alt="COP" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><b hidden>COP.</b></a><nav><a href="#catalogo">Productos</a><a href="#soluciones">Soluciones</a><a href="#recursos">Recursos</a><a href="#contacto">Contacto</a></nav><button class="accent" data-quote>Solicitar cotización ↗</button></header><main><section class="hero" id="inicio"><div class="hero-copy"><span class="eyebrow">MATERIALES PARA PROFESIONALES · MÉXICO</span><h1>Construimos<br>mejores <em>espacios.</em></h1><p>Encuentra el recubrimiento adecuado para tu proyecto. Desde la preparación de superficies hasta el acabado final.</p><div class="actions"><a class="button accent" href="#catalogo">Explorar productos →</a><button class="outline" data-quote>Asesoría técnica</button></div></div><div class="hero-image"><span>01 / SOLUCIONES CONSTRUCTIVAS</span></div></section><div class="trust"><span>01 &nbsp; Calidad constructiva</span><span>02 &nbsp; Asesoría especializada</span><span>03 &nbsp; Mérida y Cancún</span></div><section id="soluciones" class="section"><span class="eyebrow">01 / ENCUENTRA TU SOLUCIÓN</span><h2>Todo comienza con el material correcto.</h2><div class="solutions" id="solutions"></div></section><section id="catalogo" class="section catalog"><span class="eyebrow">02 / CATÁLOGO DIGITAL</span><h2>Explora nuestros productos.</h2><div class="filters"><label for="search">Buscar producto</label><input id="search" placeholder="Ej. Microtex, impermeabilizante…"><div id="chips" class="chips"></div></div><p id="count" aria-live="polite"></p><div id="products" class="products"></div><div class="comparebar" id="comparebar" hidden><span id="selected"></span><button id="compare" class="accent">Comparar productos</button><button id="clear">Limpiar</button></div></section><section class="section resources" id="recursos"><div><span class="eyebrow">03 / RECURSOS TÉCNICOS</span><h2>Del diseño a la ejecución.</h2><p>Consulta la documentación del fabricante y estima el material necesario desde cada página de producto.</p></div><a class="button accent" href="https://www.coprecubrimientos.com/fichas-tecnicas/Cat%C3%A1logo%20COP%20RECUBRIMIENTOS%202026%20nuevo_comprimido.pdf" target="_blank" rel="noopener">Catálogo oficial ↗</a></section><section class="section" id="contacto"><span class="eyebrow">04 / CONTACTO</span><h2>Hablemos de tu proyecto.</h2><div class="locations"><article><h3>Planta Mérida</h3><p>Mocochá, Yucatán</p><a href="tel:+529995713848">+52 999 571 3848</a></article><article><h3>CEDIS Cancún</h3><p>Benito Juárez, Quintana Roo</p><a href="tel:+529982822014">+52 998 282 2014</a></article><article><h3>Ventas México</h3><a href="mailto:ventasmx@coprecubrimientos.com">ventasmx@coprecubrimientos.com</a></article></div></section></main><footer> COP RECUBRIMIENTOS <span>Demo conceptual · No sustituye la documentación oficial.</span><a href="https://www.coprecubrimientos.com/">Sitio original ↗</a></footer><dialog id="dialog"><div class="dialogtop"><span> COP / EXPERIENCIA DIGITAL</span><button id="close" aria-label="Cerrar">✕</button></div><div id="detail"></div></dialog><script src="app.js"></script></body></html>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COP | Soluciones constructivas — Demo</title>
+<meta name="description" content="Propuesta UX/UI no oficial para el catálogo digital de COP Recubrimientos: búsqueda, comparación, calculadora de materiales y solicitud de cotización.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#14232d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#catalogo">Saltar al catálogo</a>
+<div class="notice">PROPUESTA UX/UI · PROTOTIPO NO OFICIAL</div>
+
+<header>
+  <a class="brand" href="#inicio" aria-label="COP, inicio">
+    <img src="https://www.coprecubrimientos.com/images/logocop.png" alt="COP" width="105" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+    <b hidden>COP.</b>
+  </a>
+  <nav aria-label="Principal">
+    <a href="#catalogo">Productos</a>
+    <a href="#soluciones">Soluciones</a>
+    <a href="#recursos">Recursos</a>
+    <a href="#contacto">Contacto</a>
+  </nav>
+  <button class="accent" data-quote>Solicitar cotización</button>
+</header>
+
+<main>
+  <section class="hero" id="inicio">
+    <div class="hero-copy">
+      <span class="eyebrow">MATERIALES PARA PROFESIONALES · MÉXICO</span>
+      <h1>Construimos<br>mejores <em>espacios.</em></h1>
+      <p>Encuentra el recubrimiento adecuado para tu proyecto. Desde la preparación de superficies hasta el acabado final.</p>
+      <div class="actions">
+        <a class="button accent" href="#catalogo">Explorar productos →</a>
+        <button class="outline" data-quote>Asesoría técnica</button>
+      </div>
+    </div>
+    <div class="hero-image"><span>01 / SOLUCIONES CONSTRUCTIVAS</span></div>
+  </section>
+
+  <div class="trust">
+    <span>01 &nbsp; Calidad constructiva</span>
+    <span>02 &nbsp; Asesoría especializada</span>
+    <span>03 &nbsp; Mérida y Cancún</span>
+  </div>
+
+  <section id="soluciones" class="section">
+    <span class="eyebrow">01 / ENCUENTRA TU SOLUCIÓN</span>
+    <h2>Todo comienza con el material correcto.</h2>
+    <div class="solutions" id="solutions"></div>
+  </section>
+
+  <section id="catalogo" class="section catalog">
+    <span class="eyebrow">02 / CATÁLOGO DIGITAL</span>
+    <h2>Explora nuestros productos.</h2>
+    <div class="filters">
+      <label for="search">Buscar producto</label>
+      <input id="search" type="search" autocomplete="off" placeholder="Ej. Microtex, impermeabilizante…">
+      <div id="chips" class="chips" role="group" aria-label="Filtrar por categoría"></div>
+    </div>
+    <p id="count" class="count" aria-live="polite"></p>
+    <div id="products" class="products"></div>
+    <div class="comparebar" id="comparebar" hidden>
+      <span id="selected"></span>
+      <button id="compare" class="accent">Comparar productos</button>
+      <button id="clear">Limpiar</button>
+    </div>
+  </section>
+
+  <section class="section resources" id="recursos">
+    <div>
+      <span class="eyebrow">03 / RECURSOS TÉCNICOS</span>
+      <h2>Del diseño a la ejecución.</h2>
+      <p>Consulta la documentación del fabricante y estima el material necesario desde cada página de producto.</p>
+    </div>
+    <a class="button accent" href="https://www.coprecubrimientos.com/fichas-tecnicas/Cat%C3%A1logo%20COP%20RECUBRIMIENTOS%202026%20nuevo_comprimido.pdf" target="_blank" rel="noopener">Catálogo oficial ↗</a>
+  </section>
+
+  <section class="section" id="contacto">
+    <span class="eyebrow">04 / CONTACTO</span>
+    <h2>Hablemos de tu proyecto.</h2>
+    <div class="locations">
+      <article><h3>Planta Mérida</h3><p>Mocochá, Yucatán</p><a href="tel:+529995713848">+52 999 571 3848</a></article>
+      <article><h3>CEDIS Cancún</h3><p>Benito Juárez, Quintana Roo</p><a href="tel:+529982822014">+52 998 282 2014</a></article>
+      <article><h3>Ventas México</h3><a href="mailto:ventasmx@coprecubrimientos.com">ventasmx@coprecubrimientos.com</a></article>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>COP RECUBRIMIENTOS</span>
+  <span>Demo conceptual · No sustituye la documentación oficial.</span>
+  <a href="https://www.coprecubrimientos.com/">Sitio original ↗</a>
+</footer>
+
+<dialog id="dialog" aria-label="Detalle">
+  <div class="dialogtop">
+    <span>COP / EXPERIENCIA DIGITAL</span>
+    <button id="close" aria-label="Cerrar">✕</button>
+  </div>
+  <div id="detail"></div>
+</dialog>
+
+<p id="toast" class="toast" role="status" aria-live="polite" hidden></p>
+
+<script src="app.js"></script>
+</body>
+</html>
