@@ -15,7 +15,11 @@ const groups = [
   ['Pinturas y masillas', 'INTERCRIL|Mastercril|ACRILAC 5000H|ACRILPLUS 7000H|COP ESMALTE|TRAFICOP|PINTURA DEPORTIVA|PINTURA ALBERCAS|Redimix Pasta|Redimix en Polvo|COP DURASEAL']
 ];
 
-// Solo datos comprobados: [imagen, presentación, rendimiento m²/envase, descripción]
+// Fotografía de cada producto tal como aparece en el listado oficial
+// (coprecubrimientos.com/productos), en el mismo orden que los ids.
+const photos = 'base_floor2.png|microtex2.png|top_floor2.png|concreto_aparente.png|chukum.png|plastercop.png|estucop_fino.png|estucop_fino_flex.png|estucop_fino_acrilico2.png|alisado.png|veneziano2.png|albercop_nuevo.png|marmoltex2.png|textucop_nuevo.png|hormicop_nuevo.png|repello_3en1.png|masilla_fiebrada.png|base_cop_flex_nuevo.png|repello_termico.png|repello_impermeable.png|impermeable_de_inmersion_1.png|anti_salitre_1.png|copelastic_monocomponente.png|impercop_acrilico.png|pega_ceramico.png|pega_porcelanato_1.png|piso_sobre_piso_flex.png|pega_block_1.png|pega_marmol_1.png|juntador_impermeable_cop_nuevo.png|LACA SOLVENTE2.png|barnizcop_poliuretanico.png|cop_silicon_base_agua2.png|cop_silicon_base_solvente2.png|plasticop2.png|plastibond2.png|SELLACOP INMERSION2.png|antiderrapante_cop2.png|INTERCRIL2.png|mastercril2.png|ACRILAC 5000H.png|acrilplus_7000.2.png|cop_esmalte2.png|traficop2.png|pintura_deportiva2.png|pintura_albercas2.png|rendimix_pasta.png|Rendimix_seco_nuevo.png|COP-DURASEAL.jpg'.split('|');
+
+// Solo datos comprobados: [imagen (sin uso; ver photos), presentación, rendimiento m²/envase, descripción]
 const verified = {
   'Microtex': ['microtex.png', '32 kg según catálogo (envase web muestra 37 kg)', 20, 'Acabado para pisos y muros; rendimiento de catálogo a 3 mm.'],
   'CHUKUM': ['chukum.png', '20 kg', null, 'Acabado de inspiración maya para muros interiores y exteriores.'],
@@ -25,7 +29,6 @@ const verified = {
   'BASE FLOOR': [null, '20 kg', 5, 'Base para nivelar superficies antes del acabado.'],
   'TOP FLOOR': [null, '20 kg', 7, 'Acabado cementicio para pisos y muros.']
 };
-const featured = ['Microtex', 'CHUKUM', 'REPELLO TÉRMICO', 'Impercop Acrílico', 'Pega Cerámico'];
 
 const products = groups
   .flatMap(([category, names]) => names.split('|').map(name => ({ name, category })))
@@ -34,7 +37,7 @@ const products = groups
     return {
       ...p,
       id: i + 1,
-      img: v[0],
+      img: photos[i],
       pack: v[1] || 'Consultar fabricante',
       rate: v[2] || null,
       desc: v[3] || 'Consulta con un especialista para confirmar la aplicación y especificaciones de este producto.'
@@ -64,7 +67,7 @@ function toast(msg) {
 /* ---------- Catálogo ---------- */
 function image(p, lazy) {
   const img = p.img
-    ? `<img src="${base}images/${p.img}" alt="${p.name}"${lazy ? ' loading="lazy"' : ''} onerror="this.hidden=true">`
+    ? `<img src="${base}images/${encodeURI(p.img)}" alt="${p.name}"${lazy ? ' loading="lazy"' : ''} onerror="this.hidden=true">`
     : '';
   return `<div class="product-img"${lazy ? ` data-product="${p.id}"` : ''}>${img}<span class="fallback">COP.<br>${p.name}</span></div>`;
 }
@@ -79,12 +82,6 @@ function render() {
   renderChips();
   const q = normalize($('#search').value.trim());
   const list = products.filter(p => (cat === 'Todos' || p.category === cat) && normalize(p.name + ' ' + p.category).includes(q));
-
-  // Sin filtros, primero los productos con fotografía disponible
-  if (cat === 'Todos' && !q) {
-    const rank = p => (featured.indexOf(p.name) < 0 ? 100 : featured.indexOf(p.name));
-    list.sort((a, b) => rank(a) - rank(b));
-  }
 
   $('#count').textContent = `${list.length} de ${products.length} productos`;
   $('#products').innerHTML = list.length
