@@ -2,47 +2,40 @@
 
 const base = 'https://www.coprecubrimientos.com/';
 const MAX_COMPARE = 3;
+const DATA = window.COP_DATA || [];
 
-// Agrupaciones orientativas para la demo; el orden sigue el catálogo público
-// (el id de cada producto coincide con /productos/<id> del sitio original).
-const groups = [
-  ['Estucos', 'BASE FLOOR|Microtex|TOP FLOOR|Concreto aparente|CHUKUM|PLASTERCOP|Estucop Fino|Estucop Fino Flex|Estucop Fino Acrílico|Alisado|Veneziano'],
-  ['Recubrimientos decorativos', 'Albercop|Marmoltex|TEXTUCOP|Hormicop'],
-  ['Repellos', 'REPELLO 3 EN 1|MASILLA FIBRADA|BASE COP FX|REPELLO TÉRMICO|REPELLO IMPERMEABLE'],
-  ['Impermeabilizantes', 'Impermeable de inmersión|Anti Salitre|COPELASTIC MONOCOMPONENTE|Impercop Acrílico'],
-  ['Adhesivos', 'Pega Cerámico|Pega Porcelanato|Piso sobre Piso FLEX|Pega Block|PEGA MARMOL|Junteador impermeable COP'],
-  ['Selladores y barnices', 'LACA SOLVENTE|BARNIZCOP POLIURETANICO|Cop Silicón base agua|Cop Silicón base solvente|Plasticop|Plastibond|SELLACOP INMERSION|COP antiderrapante'],
-  ['Pinturas y masillas', 'INTERCRIL|Mastercril|ACRILAC 5000H|ACRILPLUS 7000H|COP ESMALTE|TRAFICOP|PINTURA DEPORTIVA|PINTURA ALBERCAS|Redimix Pasta|Redimix en Polvo|COP DURASEAL']
-];
+// Nombres tal como aparecen en el listado público (coprecubrimientos.com/productos),
+// en el orden de sus ids (/productos/1 … /productos/49).
+const names = 'BASE FLOOR|Microtex|TOP FLOOR|Concreto aparente|CHUKUM|PLASTERCOP|Estucop Fino|Estucop Fino Flex|Estucop Fino Acrílico|Alisado|Veneziano|Albercop|Marmoltex|TEXTUCOP|Hormicop|REPELLO 3 EN 1|MASILLA FIBRADA|BASE COP FX|REPELLO TÉRMICO|REPELLO IMPERMEABLE|Impermeable de inmersión|Anti Salitre|COPELASTIC MONOCOMPONENTE|Impercop Acrílico|Pega Cerámico|Pega Porcelanato|Piso sobre Piso FLEX|Pega Block|PEGA MARMOL|Junteador impermeable COP|LACA SOLVENTE|BARNIZCOP POLIURETANICO|Cop Silicón base agua|Cop Silicón base solvente|Plasticop|Plastibond|SELLACOP INMERSION|COP antiderrapante|INTERCRIL|Mastercril|ACRILAC 5000H|ACRILPLUS 7000H|COP ESMALTE|TRAFICOP|PINTURA DEPORTIVA|PINTURA ALBERCAS|Redimix Pasta|Redimix en Polvo|COP DURASEAL'.split('|');
 
-// Fotografía de cada producto tal como aparece en el listado oficial
-// (coprecubrimientos.com/productos), en el mismo orden que los ids.
+// Fotografía de cada producto tal como aparece en el listado oficial, en el mismo orden.
 const photos = 'base_floor2.png|microtex2.png|top_floor2.png|concreto_aparente.png|chukum.png|plastercop.png|estucop_fino.png|estucop_fino_flex.png|estucop_fino_acrilico2.png|alisado.png|veneziano2.png|albercop_nuevo.png|marmoltex2.png|textucop_nuevo.png|hormicop_nuevo.png|repello_3en1.png|masilla_fiebrada.png|base_cop_flex_nuevo.png|repello_termico.png|repello_impermeable.png|impermeable_de_inmersion_1.png|anti_salitre_1.png|copelastic_monocomponente.png|impercop_acrilico.png|pega_ceramico.png|pega_porcelanato_1.png|piso_sobre_piso_flex.png|pega_block_1.png|pega_marmol_1.png|juntador_impermeable_cop_nuevo.png|LACA SOLVENTE2.png|barnizcop_poliuretanico.png|cop_silicon_base_agua2.png|cop_silicon_base_solvente2.png|plasticop2.png|plastibond2.png|SELLACOP INMERSION2.png|antiderrapante_cop2.png|INTERCRIL2.png|mastercril2.png|ACRILAC 5000H.png|acrilplus_7000.2.png|cop_esmalte2.png|traficop2.png|pintura_deportiva2.png|pintura_albercas2.png|rendimix_pasta.png|Rendimix_seco_nuevo.png|COP-DURASEAL.jpg'.split('|');
 
-// Solo datos comprobados: [imagen (sin uso; ver photos), presentación, rendimiento m²/envase, descripción]
-const verified = {
-  'Microtex': ['microtex.png', '32 kg según catálogo (envase web muestra 37 kg)', 20, 'Acabado para pisos y muros; rendimiento de catálogo a 3 mm.'],
-  'CHUKUM': ['chukum.png', '20 kg', null, 'Acabado de inspiración maya para muros interiores y exteriores.'],
-  'REPELLO TÉRMICO': ['repello_termico.png', '20 kg', null, 'Mortero para proyectos con necesidades de aislamiento térmico.'],
-  'Impercop Acrílico': ['impercop_acrilico.png', '19 L', null, 'Solución de impermeabilización.'],
-  'Pega Cerámico': ['pega_ceramico.png', '20 kg', null, 'Adhesivo para cerámica en pisos y paredes interiores.'],
-  'BASE FLOOR': [null, '20 kg', 5, 'Base para nivelar superficies antes del acabado.'],
-  'TOP FLOOR': [null, '20 kg', 7, 'Acabado cementicio para pisos y muros.']
-};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
-const products = groups
-  .flatMap(([category, names]) => names.split('|').map(name => ({ name, category })))
-  .map((p, i) => {
-    const v = verified[p.name] || [];
-    return {
-      ...p,
-      id: i + 1,
-      img: photos[i],
-      pack: v[1] || 'Consultar fabricante',
-      rate: v[2] || null,
-      desc: v[3] || 'Consulta con un especialista para confirmar la aplicación y especificaciones de este producto.'
-    };
-  });
+const products = names.map((name, i) => {
+  const d = DATA.find(x => x.id === i + 1) || { fields: {} };
+  const f = d.fields || {};
+  return {
+    id: i + 1,
+    name,
+    img: photos[i],
+    category: d.category ? cap(d.category.toLowerCase()) : 'Otros',
+    desc: d.desc ? cap(d.desc) : 'Consulta con un especialista para confirmar la aplicación de este producto.',
+    pack: f['Presentación'] || 'Consultar con COP',
+    yieldText: f['Rendimiento'] || '',
+    uses: f['Usos'] || '',
+    features: f['Características'] || '',
+    notes: f['Observaciones'] || '',
+    shelf: f['Conservación'] || '',
+    storage: f['Almacenaje'] || '',
+    ficha: d.ficha || null,
+    calc: d.calc || null
+  };
+});
+
+const groups = [...new Set(products.map(p => p.category))];
 
 const $ = s => document.querySelector(s);
 const normalize = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -67,21 +60,26 @@ function toast(msg) {
 /* ---------- Catálogo ---------- */
 function image(p, lazy) {
   const img = p.img
-    ? `<img src="${base}images/${encodeURI(p.img)}" alt="${p.name}"${lazy ? ' loading="lazy"' : ''} onerror="this.hidden=true">`
+    ? `<img src="${base}images/${encodeURI(p.img)}" alt="${esc(p.name)}"${lazy ? ' loading="lazy"' : ''} onerror="this.hidden=true">`
     : '';
-  return `<div class="product-img"${lazy ? ` data-product="${p.id}"` : ''}>${img}<span class="fallback">COP.<br>${p.name}</span></div>`;
+  return `<div class="product-img"${lazy ? ` data-product="${p.id}"` : ''}>${img}<span class="fallback">COP.<br>${esc(p.name)}</span></div>`;
 }
 
+const fichaUrl = p => p.ficha ? base + p.ficha.replace(/^\//, '').split('/').map(encodeURIComponent).join('/') : null;
+
 function renderChips() {
-  $('#chips').innerHTML = ['Todos', ...groups.map(g => g[0])]
-    .map(c => `<button data-cat="${c}" class="${cat === c ? 'active' : ''}" aria-pressed="${cat === c}">${c}<span>${countIn(c)}</span></button>`)
+  $('#chips').innerHTML = ['Todos', ...groups]
+    .map(c => `<button data-cat="${esc(c)}" class="${cat === c ? 'active' : ''}" aria-pressed="${cat === c}">${esc(c)}<span>${countIn(c)}</span></button>`)
     .join('');
 }
 
+const searchText = p => normalize([p.name, p.category, p.desc, p.uses, p.features].join(' '));
+
 function render() {
   renderChips();
-  const q = normalize($('#search').value.trim());
-  const list = products.filter(p => (cat === 'Todos' || p.category === cat) && normalize(p.name + ' ' + p.category + ' ' + (verified[p.name] ? p.desc : '')).includes(q));
+  const raw = $('#search').value.trim();
+  const q = normalize(raw);
+  const list = products.filter(p => (cat === 'Todos' || p.category === cat) && searchText(p).includes(q));
 
   $('#count').textContent = `${list.length} de ${products.length} productos`;
   $('#products').innerHTML = list.length
@@ -89,13 +87,15 @@ function render() {
       <article class="product">
         ${image(p, true)}
         <div class="product-body">
-          <small>${p.category}</small>
-          <h3>${p.name}</h3>
-          <button data-product="${p.id}" aria-label="Ver producto ${p.name}">Ver producto →</button>
+          <small>${esc(p.category)}</small>
+          <h3>${esc(p.name)}</h3>
+          <p class="product-desc">${esc(p.desc)}</p>
+          <p class="product-pack">${esc(p.pack)}</p>
+          <button data-product="${p.id}" aria-label="Ver producto ${esc(p.name)}">Ver producto →</button>
           <label><input type="checkbox" data-check="${p.id}" ${selected.has(p.id) ? 'checked' : ''}><span>Comparar</span></label>
         </div>
       </article>`).join('')
-    : `<div class="empty"><p>No encontramos coincidencias${q ? ` para «${$('#search').value.trim().replace(/[<>&]/g, '')}»` : ''}.</p><button data-reset>Ver todos los productos</button></div>`;
+    : `<div class="empty"><p>No encontramos coincidencias${q ? ` para «${esc(raw)}»` : ''}.</p><button data-reset>Ver todos los productos</button></div>`;
   updateCompare();
 }
 
@@ -122,20 +122,22 @@ function updateCompare() {
 
 function compare() {
   const list = products.filter(p => selected.has(p.id));
-  const row = (label, key) => `<tr><th scope="row">${label}</th>${list.map(p => `<td>${p[key]}</td>`).join('')}</tr>`;
+  const row = (label, fn) => `<tr><th scope="row">${label}</th>${list.map(p => `<td>${fn(p)}</td>`).join('')}</tr>`;
   open(`
     <h2>Compara tus opciones</h2>
     <div class="tablewrap"><table>
-      <thead><tr><th scope="col">Característica</th>${list.map(p => `<th scope="col">${p.name}</th>`).join('')}</tr></thead>
+      <thead><tr><th scope="col">Característica</th>${list.map(p => `<th scope="col">${esc(p.name)}</th>`).join('')}</tr></thead>
       <tbody>
-        ${row('Categoría', 'category')}
-        ${row('Presentación', 'pack')}
-        ${row('Uso orientativo', 'desc')}
-        <tr><th scope="row">Rendimiento (m²/envase)</th>${list.map(p => `<td>${p.rate || 'Por confirmar'}</td>`).join('')}</tr>
-        <tr><th scope="row">Detalle</th>${list.map(p => `<td><button data-product="${p.id}" aria-label="Ver ${p.name}">Ver →</button></td>`).join('')}</tr>
+        ${row('Categoría', p => esc(p.category))}
+        ${row('Para qué sirve', p => esc(p.desc))}
+        ${row('Presentación', p => esc(p.pack))}
+        ${row('Rendimiento', p => esc(p.yieldText || 'Por confirmar'))}
+        ${row('Características', p => esc(p.features || '—'))}
+        ${row('Ficha técnica', p => fichaUrl(p) ? `<a href="${esc(fichaUrl(p))}" target="_blank" rel="noopener">PDF ↗</a>` : 'Próximamente')}
+        ${row('Detalle', p => `<button data-product="${p.id}" aria-label="Ver ${esc(p.name)}">Ver →</button>`)}
       </tbody>
     </table></div>
-    <p class="note">Comparación informativa; no implica equivalencia técnica.</p>`, 'Comparación de productos');
+    <p class="note">Datos tomados del sitio público de COP. Comparación informativa; no implica equivalencia técnica.</p>`, 'Comparación de productos');
 }
 
 /* ---------- Diálogo ---------- */
@@ -148,26 +150,37 @@ function open(html, label) {
 }
 
 /* ---------- Detalle de producto y calculadora ---------- */
+const bullets = text => {
+  const items = text.split(/\s*[•*]\s*/).map(t => t.trim()).filter(Boolean);
+  return items.length > 1 ? `<ul>${items.map(t => `<li>${esc(cap(t))}</li>`).join('')}</ul>` : `<p>${esc(text)}</p>`;
+};
+
 function pdp(p) {
+  const specs = [['Presentación', p.pack], ['Rendimiento', p.yieldText], ['Conservación', p.shelf], ['Almacenaje', p.storage]]
+    .filter(([, v]) => v);
   const tabs = [
-    ['Aplicaciones', p.desc],
-    ['Datos técnicos', `Presentación: ${p.pack}. Rendimiento: ${p.rate ? p.rate + ' m²/envase (referencia de catálogo)' : 'por confirmar en ficha oficial'}.`],
-    ['Instalación', 'Consultar la guía oficial y las indicaciones de preparación, aplicación y curado antes de instalar.']
-  ];
-  const microtexNote = p.name === 'Microtex'
-    ? ' El catálogo indica 32 kg, pero la imagen del sitio muestra 37 kg; confirmar presentación vigente.'
-    : '';
+    ['Usos', p.uses ? `<p>${esc(p.uses)}</p>` : `<p>${esc(p.desc)}</p>`],
+    ['Datos técnicos', `<dl class="specs">${specs.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`],
+    ['Características', p.features ? bullets(p.features.replace(/\.\s+/g, '. • ')) : ''],
+    ['Recomendaciones', p.notes ? bullets(p.notes) : '']
+  ].filter(([, html]) => html);
+  const ficha = fichaUrl(p);
+  const [rate, unit, units] = p.calc || [null, 'envase', 'envases'];
 
   open(`
     <div class="pdp">
       ${image(p)}
       <div>
-        <span class="eyebrow">${p.category.toUpperCase()}</span>
-        <h2>${p.name}</h2>
-        <p><strong>Presentación:</strong> ${p.pack}</p>
+        <span class="eyebrow">${esc(p.category.toUpperCase())}</span>
+        <h2>${esc(p.name)}</h2>
+        <p class="lead">${esc(p.desc)}</p>
+        <div class="facts">
+          <div><small>Presentación</small><strong>${esc(p.pack)}</strong></div>
+          ${p.yieldText ? `<div><small>Rendimiento</small><strong>${esc(p.yieldText)}</strong></div>` : ''}
+        </div>
         <div class="actions">
           <button class="accent" data-quote="${p.id}">Solicitar cotización</button>
-          <a class="button" href="${base}productos/${p.id}" target="_blank" rel="noopener">Ficha oficial ↗</a>
+          ${ficha ? `<a class="button" href="${esc(ficha)}" target="_blank" rel="noopener">Ficha técnica PDF ↗</a>` : '<button disabled>Ficha técnica próximamente</button>'}
           <button data-share="${p.id}">Compartir</button>
         </div>
       </div>
@@ -175,41 +188,42 @@ function pdp(p) {
     <div class="tabs" role="tablist" aria-label="Información del producto">
       ${tabs.map(([t], i) => `<button role="tab" id="tab${i}" aria-controls="tabcontent" aria-selected="${i === 0}" data-tab="${i}">${t}</button>`).join('')}
     </div>
-    <div id="tabcontent" role="tabpanel" aria-labelledby="tab0">${tabs[0][1]}</div>
+    <div id="tabcontent" class="tabcontent" role="tabpanel" aria-labelledby="tab0">${tabs[0][1]}</div>
     <div class="calculator">
       <h3>Calculadora de materiales</h3>
       <div class="fields">
         <label>Superficie (m²)<input id="area" type="number" inputmode="decimal" min="0.01" step="any" value="100"></label>
-        <label>Rendimiento (m²/envase)<input id="rate" type="number" inputmode="decimal" min="0.01" step="any" value="${p.rate || ''}" placeholder="Consultar ficha"></label>
+        <label>Rendimiento (m² por ${esc(unit)})<input id="rate" type="number" inputmode="decimal" min="0.01" step="any" value="${rate || ''}" placeholder="Ver ficha técnica"></label>
         <label>Merma (%)<input id="waste" type="number" inputmode="decimal" min="0" max="100" value="10"></label>
       </div>
       <div class="result" id="result" aria-live="polite"></div>
       <p class="formula" id="formula"></p>
-      <p class="note">Estimación orientativa. Valida espesor, presentación y rendimiento con COP antes de comprar.${microtexNote}</p>
+      <p class="note">${p.yieldText ? `Rendimiento publicado por COP: «${esc(p.yieldText)}». ` : ''}${rate ? 'Si hay rango, usamos el valor bajo para no quedarte corto. ' : 'Este producto depende del espesor o la herramienta: escribe el rendimiento que aplique. '}Estimación orientativa; confirma con un asesor de COP antes de comprar.</p>
       <button class="accent" id="calcquote">Cotizar esta cantidad</button>
     </div>`, p.name);
 
   const inputs = [$('#area'), $('#rate'), $('#waste')];
+  const fmt = x => x.toLocaleString('es-MX', { maximumFractionDigits: 2 });
+  const label = n => `${n.toLocaleString('es-MX')} ${n === 1 ? unit : units}`;
   const update = () => {
     const [a, r, w] = inputs.map(el => Number(el.value));
     const valid = a > 0 && r > 0 && w >= 0 && w <= 100 && inputs.every(el => el.value !== '' && el.checkValidity());
     const n = valid ? Math.ceil(a * (1 + w / 100) / r) : null;
-    const fmt = x => x.toLocaleString('es-MX', { maximumFractionDigits: 2 });
     $('#result').textContent = n === null
-      ? ($('#rate').value === '' ? 'Introduce el rendimiento de la ficha' : 'Revisa los valores')
-      : `${n.toLocaleString('es-MX')} ${n === 1 ? 'unidad estimada' : 'unidades estimadas'}`;
-    $('#formula').textContent = n === null ? '' : `${fmt(a)} m² + ${fmt(w)}% de merma = ${fmt(a * (1 + w / 100))} m² ÷ ${fmt(r)} m²/envase, redondeado hacia arriba.`;
+      ? ($('#rate').value === '' ? 'Escribe el rendimiento de la ficha' : 'Revisa los valores')
+      : label(n);
+    $('#formula').textContent = n === null ? '' : `${fmt(a)} m² + ${fmt(w)}% de merma = ${fmt(a * (1 + w / 100))} m² ÷ ${fmt(r)} m² por ${unit}, redondeado hacia arriba.`;
     $('#calcquote').disabled = n === null;
-    return n;
+    return n === null ? null : label(n);
   };
   inputs.forEach(el => el.addEventListener('input', update));
-  $('#calcquote').onclick = () => quote(p, update());
+  $('#calcquote').onclick = () => quote(p, update(), Number($('#area').value));
 
   detail.querySelectorAll('[data-tab]').forEach(b => {
     b.onclick = () => {
       detail.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-selected', x === b));
       const panel = $('#tabcontent');
-      panel.textContent = tabs[Number(b.dataset.tab)][1];
+      panel.innerHTML = tabs[Number(b.dataset.tab)][1];
       panel.setAttribute('aria-labelledby', b.id);
     };
   });
@@ -217,25 +231,38 @@ function pdp(p) {
 }
 
 /* ---------- Solicitud de cotización (demo, sin envío) ---------- */
-function quote(p, n) {
-  const prefill = p ? `${p.name}${n ? ' — ' + n + (n === 1 ? ' unidad estimada' : ' unidades estimadas') : ''}` : '';
+function quote(p, qty, area) {
+  const prefill = p ? `${p.name}${qty ? ` — ${qty} (aprox. para ${area.toLocaleString('es-MX')} m²)` : ''}` : '';
   open(`
     <span class="eyebrow">SOLICITUD COMERCIAL</span>
     <h2>Cuéntanos sobre tu proyecto.</h2>
-    <p>Modo demo: prepara una solicitud local; no envía datos automáticamente.</p>
+    <p>Un asesor te responde con precio y disponibilidad. <em>Modo demo: no se envían datos.</em></p>
     <form class="quoteform" id="quoteform">
       <label>Nombre<input name="nombre" autocomplete="name" required></label>
       <label>Correo<input name="correo" type="email" autocomplete="email" required></label>
-      <label>Proyecto<textarea name="proyecto" required>${prefill}</textarea></label>
-      <button class="accent">Preparar solicitud de demostración</button>
+      <label>Ciudad<input name="ciudad" autocomplete="address-level2" placeholder="Ej. Cancún, Mérida"></label>
+      <label>Tipo de cliente
+        <select name="perfil">
+          <option>Constructora / contratista</option>
+          <option>Arquitecto / diseñador</option>
+          <option>Distribuidor</option>
+          <option>Particular</option>
+        </select>
+      </label>
+      <label>Proyecto y productos<textarea name="proyecto" required>${esc(prefill)}</textarea></label>
+      <div class="actions">
+        <button class="accent">Preparar solicitud</button>
+        <button type="button" id="wademo" class="wa">Enviar por WhatsApp</button>
+      </div>
     </form>
     <pre id="preview" class="preview" aria-live="polite"></pre>
     <button id="copyquote" hidden>Copiar solicitud</button>`, 'Solicitud de cotización');
 
+  $('#wademo').onclick = () => toast('En la versión final, este botón abre el WhatsApp de ventas con la solicitud ya escrita.');
   $('#quoteform').onsubmit = e => {
     e.preventDefault();
     const f = new FormData(e.target);
-    $('#preview').textContent = `Solicitud preparada (no enviada)\nNombre: ${f.get('nombre')}\nCorreo: ${f.get('correo')}\nProyecto: ${f.get('proyecto')}`;
+    $('#preview').textContent = `Solicitud preparada (demo, no enviada)\nNombre: ${f.get('nombre')}\nCorreo: ${f.get('correo')}\nCiudad: ${f.get('ciudad') || '—'}\nPerfil: ${f.get('perfil')}\nProyecto: ${f.get('proyecto')}`;
     $('#copyquote').hidden = false;
     $('#copyquote').onclick = e2 => copyText($('#preview').textContent, e2.target, 'Solicitud copiada ✓');
     $('#copyquote').scrollIntoView({ block: 'nearest' });
@@ -244,7 +271,7 @@ function quote(p, n) {
 
 /* ---------- Inicio y eventos ---------- */
 $('#solutions').innerHTML = groups
-  .map(([c], i) => `<button class="solution" data-cat="${c}" data-jump><small>0${i + 1} · ${countIn(c)} PRODUCTOS</small><strong>${c} →</strong></button>`)
+  .map((c, i) => `<button class="solution" data-cat="${c}" data-jump><small>0${i + 1} · ${countIn(c)} PRODUCTOS</small><strong>${c} →</strong></button>`)
   .join('') + `<button class="solution all" data-cat="Todos" data-jump><small>CATÁLOGO COMPLETO</small><strong>Ver los ${products.length} productos →</strong></button>`;
 
 $('#search').addEventListener('input', render);
