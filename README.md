@@ -3,10 +3,15 @@ Prototipo no oficial, estático, sin backend ni instalación. Tipografías Monts
 
 ## Recorrido de presentación
 1. Inicio: propuesta de valor y diseño responsive.
-2. Elegir Estucos, buscar Microtex y abrir su detalle.
-3. Calculadora: 100 m², rendimiento 20 m²/envase, merma 10% = 6 unidades (estimación).
-4. Comparar dos o tres productos del catálogo.
-5. Preparar solicitud de cotización sin envío real.
+2. Elegir Estucos, buscar Microtex y abrir su detalle (descripción, datos técnicos, características, recomendaciones y ficha PDF).
+3. Calculadora: 100 m², rendimiento 25 m² por balde de 32 kg, merma 10% = 5 baldes (estimación).
+4. Buscar «alberca» o «impermeable»: la búsqueda también lee descripciones, usos y características.
+5. Comparar dos o tres productos del catálogo.
+6. Preparar solicitud de cotización (demo, sin envío real).
 
 ## Alcance y datos
-49 nombres del catálogo público: https://www.coprecubrimientos.com/productos. Categorías agrupadas para la demo y pendientes de revisión oficial. Fotografías de los 49 productos, logo y portada enlazados al sitio oficial (las mismas del listado público); necesitan conexión y permiso para uso público. Si alguna falla, la tarjeta muestra el nombre del producto. Las especificaciones no comprobadas quedan pendientes. Microtex presenta discrepancia de peso entre catálogo PDF (32 kg) y foto web (37 kg). Los enlaces de detalle siguen el orden del catálogo y deben verificarse antes de producción. No hay compras, almacenamiento ni envío de formularios. No publicar como sitio oficial sin autorización.
+49 productos del catálogo público: https://www.coprecubrimientos.com/productos. Descripción, presentación, rendimiento, usos, características, observaciones, conservación, almacenaje y enlace a ficha técnica copiados de cada página pública /productos/<id> el 12 dic 2026 (archivo `data.js`). Categorías tal como las publica COP. Correcciones mínimas de captura: comillas sueltas, puntos dobles y «Ressitencia» → «Resistencia». Fotos, logo y portada enlazados al sitio oficial; necesitan conexión y permiso para uso público. Si alguna falla, la tarjeta muestra el nombre del producto.
+
+Calculadora: usa el rendimiento publicado por COP; cuando hay rango toma el valor bajo (estimación conservadora). En productos donde el rendimiento depende de espesor o llana (adhesivos, Marmoltex, Junteador, BASE FLOOR, TEXTUCOP, Redimix Pasta) el usuario escribe el valor. INTERCRIL no tiene ficha técnica publicada.
+
+No hay compras, almacenamiento ni envío de formularios; el botón de WhatsApp es simulado. Todos los datos deben validarse con COP antes de producción. No publicar como sitio oficial sin autorización.
