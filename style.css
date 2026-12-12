@@ -69,11 +69,41 @@ h1 em { font-style: normal; color: var(--gold); }
 .hero p { max-width: 470px; color: #d1d8db; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
 .hero-image {
-  background: linear-gradient(0deg, #14232d80, transparent 35%),
-    url('https://www.coprecubrimientos.com/images/cop3.png') center/cover, #65736e;
-  position: relative; min-height: 300px;
+  display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr);
+  gap: 3px; background: var(--ink); position: relative; min-height: 300px;
 }
-.hero-image span { position: absolute; bottom: 25px; left: 25px; font-size: 11px; letter-spacing: .15em; }
+.swatch-title {
+  position: absolute; top: 18px; left: 18px; z-index: 2; pointer-events: none;
+  font-size: 11px; letter-spacing: .15em; font-weight: 700; color: var(--ink);
+  background: #ffffffd9; padding: 6px 10px; border-radius: 3px;
+}
+.swatch {
+  position: relative; overflow: hidden; border: 0; border-radius: 0; padding: 0;
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start;
+  text-align: left; color: #fff; background: #65736e; min-height: 150px;
+}
+.swatch::before {
+  content: ""; position: absolute; inset: 0; background: var(--tex) center/cover;
+  transition: transform .5s ease;
+}
+.swatch::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(0deg, #14232dcc, transparent 45%);
+}
+.swatch small, .swatch strong { position: relative; z-index: 1; margin: 0 16px; }
+.swatch small { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+.swatch strong { font-size: 17px; margin-bottom: 14px; }
+.swatch strong::after { content: " →"; opacity: 0; transition: opacity .2s; }
+.swatch:hover::before, .swatch:focus-visible::before { transform: scale(1.08); }
+.swatch:hover strong::after, .swatch:focus-visible strong::after { opacity: 1; }
+.swatch:hover:not(:disabled) { transform: none; background: #65736e; }
+.swatch:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+@media (max-width: 540px) {
+  .swatch { min-height: 120px; }
+  .swatch small { display: none; }
+  .swatch strong { font-size: 14px; margin: 0 10px 10px; }
+  .swatch-title { top: 10px; left: 10px; font-size: 9px; }
+}
 
 .trust {
   background: var(--concrete); display: flex; justify-content: space-between; gap: 20px;

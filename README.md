@@ -2,7 +2,7 @@
 Prototipo no oficial, estático, sin backend ni instalación. Tipografías Montserrat e Inter cargadas desde Google Fonts (si no hay conexión usa la fuente del sistema). Marcado como noindex para que no aparezca en buscadores. Abrir index.html en un navegador. Para GitHub Pages, subir los archivos de esta carpeta a la raíz de un repositorio nuevo, ir a Settings > Pages > Deploy from a branch > main / (root) > Save.
 
 ## Recorrido de presentación
-1. Inicio: propuesta de valor y diseño responsive.
+1. Inicio: propuesta de valor y muestrario de acabados (Microtex, CHUKUM, Veneziano, Albercop, Concreto aparente, TEXTUCOP); cada muestra abre su producto. Las texturas son ilustraciones propias, no fotos del producto real.
 2. Elegir Estucos, buscar Microtex y abrir su detalle (descripción, datos técnicos, características, recomendaciones y ficha PDF).
 3. Calculadora: 100 m², rendimiento 25 m² por balde de 32 kg, merma 10% = 5 baldes (estimación).
 4. Buscar «alberca» o «impermeable»: la búsqueda también lee descripciones, usos y características.
