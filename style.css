@@ -370,6 +370,8 @@ button.cl-brand:hover { border: 0; }
 .cl-pasos b { display: block; }
 .cl-entrar { background: var(--cl-chispa); border-color: var(--cl-chispa); color: #fff; border-radius: 999px; padding: 13px 24px; font-weight: 700; }
 .cl-entrar:hover:not(:disabled) { background: #e84c20; border-color: #e84c20; }
+.cl-intro :focus-visible, .cl-bar :focus-visible, .cl-credit :focus-visible { outline: 3px solid var(--cl-carbon, #1d2130); outline-offset: 3px; }
+.cl-bar :focus-visible { outline-color: var(--cl-chispa); }
 .cl-nota { font-size: 12px; color: var(--cl-gris); margin: 16px 0 0; max-width: 380px; }
 .cl-intro-kata { position: absolute; right: 26px; bottom: 22px; width: 150px; height: auto; pointer-events: none; }
 
