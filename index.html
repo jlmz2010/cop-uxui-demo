@@ -24,12 +24,16 @@
 <link rel="preconnect" href="https://www.coprecubrimientos.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Inter:wght@400;600;700&family=Montserrat:wght@700;800&display=swap">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <a class="skip" href="#catalogo">Saltar al catálogo</a>
-<div class="notice">PROPUESTA UX/UI DE CATALIZA LAB · PROTOTIPO NO OFICIAL</div>
+<div class="cl-bar">
+  <button class="cl-brand" type="button" data-intro aria-label="Ver la presentación de Cataliza Lab"><img src="cataliza/logo-claro.svg" alt="" width="26" height="25">cataliza <b>lab</b></button>
+  <span class="cl-bar-text">Propuesta UX/UI para COP Recubrimientos <i>·</i> Prototipo no oficial</span>
+  <button class="cl-bar-btn" type="button" data-intro>Ver presentación</button>
+</div>
 
 <header>
   <a class="brand" href="#inicio" aria-label="COP, inicio">
@@ -118,9 +122,17 @@
 
 <footer>
   <span>COP RECUBRIMIENTOS</span>
-  <span>Demo conceptual por Cataliza Lab · Datos tomados del sitio público de COP; no sustituye la documentación oficial.</span>
+  <span>Datos tomados del sitio público de COP; no sustituye la documentación oficial.</span>
   <a href="https://www.coprecubrimientos.com/">Sitio original ↗</a>
 </footer>
+<div class="cl-credit">
+  <img class="cl-credit-kata" src="cataliza/kata.svg" alt="" width="56" height="64">
+  <div>
+    <p class="cl-brand cl-brand-dark"><img src="cataliza/logo.svg" alt="" width="26" height="25">cataliza <b>lab</b></p>
+    <p>Diseño y prototipo de esta propuesta · Folio CL-COP-2026-001</p>
+  </div>
+  <button class="cl-credit-btn" type="button" data-intro>Ver presentación</button>
+</div>
 
 <dialog id="dialog" aria-label="Detalle">
   <div class="dialogtop">
@@ -130,9 +142,29 @@
   <div id="detail"></div>
 </dialog>
 
+<dialog id="cl-intro" class="cl-intro" aria-labelledby="cl-intro-title">
+  <div class="cl-intro-in">
+    <p class="cl-brand cl-brand-dark cl-intro-logo"><img src="cataliza/logo.svg" alt="" width="44" height="42">cataliza <b>lab</b></p>
+    <span class="cl-barra"></span>
+    <p class="cl-eyebrow">Propuesta UX/UI · Folio CL-COP-2026-001</p>
+    <h2 id="cl-intro-title">Catálogo digital para COP Recubrimientos</h2>
+    <p class="cl-lead">Un prototipo para que arquitectos, constructores y distribuidores encuentren el producto correcto y pidan cotización desde el celular.</p>
+    <ol class="cl-pasos">
+      <li><b>Muestrario de acabados.</b> Toca una textura para abrir su producto.</li>
+      <li><b>Buscador y filtros.</b> Los 49 productos por categoría o por uso.</li>
+      <li><b>Calculadora.</b> Cuánto material necesitas según los m² y la merma.</li>
+      <li><b>Comparador y cotización.</b> Elige hasta 3 productos y pide precio.</li>
+    </ol>
+    <button class="cl-entrar" type="button" data-intro-close>Entrar a la demo →</button>
+    <p class="cl-nota">Prototipo no oficial. La versión final usa la información oficial de COP.</p>
+    <img class="cl-intro-kata" src="cataliza/kata.svg" alt="Kata, la mascota de Cataliza Lab" width="150" height="171">
+  </div>
+</dialog>
+
 <p id="toast" class="toast" role="status" aria-live="polite" hidden></p>
 
 <script src="data.js?v=5"></script>
 <script src="app.js?v=5"></script>
+<script src="cataliza/presentacion.js?v=1"></script>
 </body>
 </html>
