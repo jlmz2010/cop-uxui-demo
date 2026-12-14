@@ -40,10 +40,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .skip { position: absolute; left: -999px; top: 0; background: #fff; padding: 10px 14px; z-index: 20; }
 .skip:focus { left: 8px; top: 8px; }
 
-.notice {
-  text-align: center; background: var(--gold);
-  font-size: 10px; letter-spacing: .19em; font-weight: 700; padding: 6px;
-}
 
 /* Encabezado */
 header {
@@ -309,3 +305,81 @@ thead th { font-family: var(--display); }
   .specs dd { margin-bottom: 8px; }
 }
 .product h3 { margin-bottom: 4px; }
+
+/* ===== Capa de presentación Cataliza Lab =====
+   Lo que es de COP (encabezado, catálogo, fichas) conserva su identidad.
+   La barra superior, la bienvenida y el crédito final usan la marca Cataliza:
+   crema #FBF6EC · carbón #1D2130 · chispa #FF5A2C · menta #1FB58F · arena #EFE3CC
+   Bricolage Grotesque (títulos) + Inter (texto). */
+:root {
+  --cl-crema: #FBF6EC; --cl-carbon: #1D2130; --cl-chispa: #FF5A2C;
+  --cl-menta: #1FB58F; --cl-arena: #EFE3CC; --cl-gris: #5f6370;
+  --cl-display: "Bricolage Grotesque", Inter, system-ui, sans-serif;
+}
+.cl-brand {
+  display: inline-flex; align-items: center; gap: 8px; margin: 0;
+  font: 700 19px/1 var(--cl-display); font-stretch: 92%; letter-spacing: -.02em;
+  color: var(--cl-crema); background: none; border: 0; padding: 0; white-space: nowrap;
+}
+.cl-brand b { font-weight: 400; color: var(--cl-chispa); }
+.cl-brand img { width: 26px; height: 25px; }
+.cl-brand-dark { color: var(--cl-carbon); }
+button.cl-brand:hover { border: 0; }
+
+.cl-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  background: var(--cl-carbon); color: var(--cl-crema);
+  padding: 7px var(--gutter); border-bottom: 3px solid var(--cl-chispa);
+}
+.cl-bar-text { font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; font-weight: 600; text-align: center; }
+.cl-bar-text i { font-style: normal; color: var(--cl-chispa); margin: 0 4px; }
+.cl-bar-btn, .cl-credit-btn {
+  background: transparent; color: var(--cl-crema); border: 1px solid #4a4f60;
+  padding: 6px 12px; font-size: 12px; border-radius: 999px; white-space: nowrap;
+}
+.cl-bar-btn:hover:not(:disabled) { border-color: var(--cl-chispa); color: #fff; }
+
+.cl-credit {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  background: var(--cl-crema); color: var(--cl-carbon);
+  padding: 18px var(--gutter); border-top: 3px solid var(--cl-chispa); font-size: 13px;
+}
+.cl-credit > div { flex: 1; min-width: 200px; }
+.cl-credit p { margin: 0; }
+.cl-credit p + p { color: var(--cl-gris); margin-top: 6px; }
+.cl-credit-kata { width: 56px; height: 64px; }
+.cl-credit-btn { color: var(--cl-carbon); border-color: var(--cl-carbon); }
+.cl-credit-btn:hover:not(:disabled) { background: var(--cl-carbon); color: var(--cl-crema); }
+
+/* Bienvenida */
+.cl-intro { width: min(720px, 94vw); background: var(--cl-crema); color: var(--cl-carbon); border-radius: 18px; }
+.cl-intro::backdrop { background: #1d2130d9; }
+.cl-intro-in { position: relative; padding: 38px 42px 32px; overflow: hidden; }
+.cl-intro-logo { font-size: 30px; gap: 12px; }
+.cl-intro-logo img { width: 44px; height: 42px; }
+.cl-barra { display: block; width: 56px; height: 6px; border-radius: 3px; background: var(--cl-chispa); margin: 26px 0 18px; }
+.cl-eyebrow { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; font-weight: 600; color: var(--cl-chispa); margin-bottom: 8px; }
+.cl-intro h2 { font: 800 clamp(28px, 5vw, 40px)/1.05 var(--cl-display); letter-spacing: -.02em; max-width: 470px; margin-bottom: 14px; }
+.cl-lead { color: var(--cl-gris); max-width: 470px; }
+.cl-pasos { list-style: none; counter-reset: paso; padding: 0; margin: 22px 0 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 470px; }
+.cl-pasos li { counter-increment: paso; background: var(--cl-arena); border-radius: 12px; padding: 12px 14px 12px 44px; position: relative; font-size: 14px; line-height: 1.4; }
+.cl-pasos li::before {
+  content: counter(paso, decimal-leading-zero); position: absolute; left: 14px; top: 12px;
+  font: 800 13px var(--cl-display); color: var(--cl-chispa);
+}
+.cl-pasos b { display: block; }
+.cl-entrar { background: var(--cl-chispa); border-color: var(--cl-chispa); color: #fff; border-radius: 999px; padding: 13px 24px; font-weight: 700; }
+.cl-entrar:hover:not(:disabled) { background: #e84c20; border-color: #e84c20; }
+.cl-nota { font-size: 12px; color: var(--cl-gris); margin: 16px 0 0; max-width: 380px; }
+.cl-intro-kata { position: absolute; right: 26px; bottom: 22px; width: 150px; height: auto; pointer-events: none; }
+
+@media (max-width: 850px) {
+  .cl-bar-text { display: none; }
+}
+@media (max-width: 600px) {
+  .cl-intro-in { padding: 28px 22px 24px; }
+  .cl-pasos { grid-template-columns: 1fr; }
+  .cl-intro-kata { width: 84px; top: 20px; right: 16px; bottom: auto; }
+  .cl-intro h2 { padding-right: 0; }
+  .cl-credit-btn { width: 100%; }
+}
